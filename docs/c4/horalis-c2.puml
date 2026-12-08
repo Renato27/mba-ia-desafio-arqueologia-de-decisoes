@@ -1,0 +1,41 @@
+@startuml horalis-c2
+!include <C4/C4_Container>
+
+title Horalis - Diagrama de Containers (C2)
+
+Person(equipe, "Equipe da clinica", "Admin, recepcao e profissionais.")
+System_Ext(navegador, "Navegador da recepcao", "Painel web em Blade.")
+System_Ext(appPaciente, "App do paciente", "Mobile, fora do repositorio. Cliente da API /api/v1.")
+System_Ext(whatsapp, "WhatsApp Cloud API", "Meta, graph.facebook.com.")
+System_Ext(twilio, "Twilio", "SMS.")
+System_Ext(sentry, "Sentry", "Monitoramento de erros.")
+
+System_Boundary(horalis, "Horalis") {
+    Container(nginx, "nginx", "Nginx 1.27", "Proxy reverso; serve public/ e encaminha PHP.")
+    Container(app, "Aplicacao web", "PHP 8.2-FPM / Laravel 10", "Painel Blade e API REST /api/v1.")
+    Container(worker, "Worker de filas", "Laravel queue:work", "Consome as filas notificacoes e default no Redis e envia lembretes.")
+    Container(scheduler, "Scheduler", "Laravel schedule:work", "Dispara lembretes:enfileirar a cada 10 minutos.")
+    ContainerDb(postgres, "Banco de dados", "PostgreSQL 16 (RDS em producao)", "Schema unico com coluna tenant_id.")
+    ContainerDb(redis, "Redis", "Redis 7 (ElastiCache em producao)", "Fila, cache e sessao.")
+    ContainerDb(s3, "Armazenamento de anexos", "Amazon S3 (s3mock em dev)", "Bucket privado de anexos.")
+}
+
+Rel(equipe, navegador, "Usa")
+Rel(navegador, nginx, "Acessa o painel", "HTTPS/HTML")
+Rel(appPaciente, nginx, "Chama a API", "HTTPS/JSON, Bearer token Sanctum")
+Rel(nginx, app, "Encaminha requisicoes PHP", "FastCGI")
+Rel(app, postgres, "Le e grava dados", "SQL, PDO pgsql")
+Rel(app, redis, "Sessao e cache", "RESP, predis")
+Rel(app, s3, "Grava anexos e gera URL pre-assinada", "HTTPS, API S3")
+Rel(navegador, s3, "Baixa anexo", "HTTPS, URL pre-assinada de download")
+Rel(scheduler, redis, "Enfileira jobs de lembrete", "RESP, predis")
+Rel(scheduler, postgres, "Consulta agendamentos", "SQL, PDO pgsql")
+Rel(worker, redis, "Consome a fila", "RESP, predis")
+Rel(worker, postgres, "Le e grava dados", "SQL, PDO pgsql")
+Rel(worker, whatsapp, "Envia lembretes", "HTTPS/JSON, graph.facebook.com")
+Rel(worker, twilio, "Envia SMS", "HTTPS REST")
+Rel(app, sentry, "Reporta erros", "HTTPS, sentry-laravel")
+Rel(worker, sentry, "Reporta erros", "HTTPS, sentry-laravel")
+
+SHOW_LEGEND()
+@enduml
