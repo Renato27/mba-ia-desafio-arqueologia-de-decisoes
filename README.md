@@ -116,5 +116,5 @@ Checagens rodadas antes do commit da entrega:
   - que as 14 setas do Mermaid do índice correspondem uma a uma aos pares declarados nos metadados.
 - **Restrição de escopo:** `git diff --stat 683762f main -- . ':!docs/adrs' ':!docs/HLD.md' ':!docs/c4' ':!README.md'` não lista nenhum arquivo, e o commit do enunciado (`683762f`) é ancestral da `main`.
 - **PlantUML:** `java -jar plantuml.jar -checkonly "docs/c4/*.puml"` terminou com código 0. Os três `.puml` usam a stdlib (`!include <C4/C4_Context>`, `<C4/C4_Container>`, `<C4/C4_Component>`).
-  - A release mais recente (v1.2026.10) exige Java 11, e a máquina só tinha Java 8 (`UnsupportedClassVersionError`). Por isso a checagem rodou com as releases oficiais v1.2024.8 e v1.2023.13; as duas terminaram com código 0.
+  - A release mais recente (v1.2026.10) exige Java 11, e a máquina só tinha Java 8 (`UnsupportedClassVersionError`). Primeiro rodei com as releases oficiais v1.2024.8 e v1.2023.13, no Java 8; depois, com a v1.2026.10 num JDK 21 portátil (Eclipse Temurin). Todas terminaram com código 0.
   - Para conferir que o `-checkonly` acusa erro de verdade, rodei-o contra um arquivo quebrado de propósito: saiu com código 200.
