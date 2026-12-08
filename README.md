@@ -31,7 +31,7 @@ Só os arquivos `ADR-NNN-*.md` são ADRs. O índice e o `mapeamento-decisoes.md`
 | Claude Haiku (subagente de pesquisa) | Consultou a documentação oficial do MADR (adr.github.io/madr), do C4-PlantUML (github.com/plantuml-stdlib/C4-PlantUML, plantuml.com/stdlib) e da linha de comando do PlantUML. Devolveu URL e trecho de cada fonte e disse o que não conseguiu verificar (ex.: não achou `-checkonly` documentado na página da CLI). |
 | Modelo revisor (advisor) | Consultado antes de fechar o plano de ADRs. |
 | codebase-memory MCP | Índice do repositório verificado no início da sessão. A leitura de código foi feita direto nos arquivos. |
-| Plugins do professor (adrs-management, diagrams-generator) | Avaliados e não usados para gerar o texto final. O gerador de ADR traduz status e Needs Input, usa outro formato de data e não cita commits. O gerador de C4 parte de um FDD que o repositório não tem. Os templates foram escritos à mão nos prompts. |
+| Plugins do professor (adrs-management, diagrams-generator) | Não usados: não rodei os plugins. Decidi isso pelo aviso do enunciado: o gerador de ADR traduz status e Needs Input, usa outro formato de data e não cita commits, e o gerador de C4 parte de um FDD que o repositório não tem. Escrevi os templates à mão nos prompts. |
 | Script Python próprio de verificação (fora do repositório) | Confere numeração, ordem de datas, status, seções, existência de cada hash (`git cat-file -e`) e caminho (`git log main -- <caminho>`), reciprocidade de supersedes/amends e se cada seta do Mermaid corresponde a um metadado. |
 
 ## Como organizei a investigação
@@ -100,6 +100,8 @@ Revisei os 3 .puml; aplique, conferindo no código: [...] C3: a ordem dos middle
 | 5 | Sonnet (ADR-010) escreveu "migração concluída em 2021-06-04", data deduzida do calendário a partir de "terminou na sexta", que nenhuma fonte cita. | Nenhuma fonte traz a data 2021-06-04. | Trocado pelo texto literal do registro de 2021-06-07. |
 | 6 | Sonnet (ADRs 006, 008, 009) citou "a planilha" (o artefato intermediário) como fonte dentro das ADRs. | A planilha não é fonte primária. | As frases passaram a citar a fonte real (Slack 2021-02-18) ou a marcar Needs Input. |
 | 7 | Os fatos que eu mesmo passei ao executor do HLD tinham imprecisões, e ele as pegou no código. | `RelatorioFaltas` não usa `DB::table`, e sim Eloquent com `where tenant_id` explícito; o reagendamento não tem rota própria e é o campo `reagendar_de` no `POST /api/v1/agendamentos`. | Por isso cada prompt manda conferir no código e relatar divergências. |
+| 8 | Sonnet (ADR-011) citou `storage/app/anexos` e `adobe/s3mock` em crase, como se fossem caminhos do repositório. Meu script não pegou, porque só checava caminhos com extensão de arquivo; o modelo revisor apontou a lacuna. | `git log main -- storage/app/anexos` volta vazio. `adobe/s3mock` é nome de imagem Docker, não caminho. | Passei a citar o disco `anexos` de `config/filesystems.php` (removido em d7a7363) e o serviço `s3` do `docker-compose.yml`, e varri todos os caminhos sem extensão e os hashes fora de crase. |
+| 9 | Sonnet (C4 nível 2) deixou `Rel(equipe, navegador, "Usa")` sem tecnologia. | O enunciado exige tecnologia ou protocolo em cada relação do C2. | A relação passou a ter tecnologia, e conferi por grep que nenhum `Rel` dos três níveis ficou com só três argumentos. |
 
 ## Verificação final
 

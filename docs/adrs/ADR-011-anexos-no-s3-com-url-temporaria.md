@@ -8,7 +8,7 @@
 
 ## Contexto e problema
 
-Com a segunda instância da aplicação atrás do balanceador, a Clínica Movimento relatou que "o anexo sumiu": o exame subido de manhã dava 404 ao abrir, de forma intermitente. Os anexos ficavam em `storage/app/anexos`, disco local do servidor; o upload caía numa instância e o download na outra.
+Com a segunda instância da aplicação atrás do balanceador, a Clínica Movimento relatou que "o anexo sumiu": o exame subido de manhã dava 404 ao abrir, de forma intermitente. Os anexos ficavam no disco local do servidor (disco `anexos` de `config/filesystems.php`); o upload caía numa instância e o download na outra.
 
 ## Fatores de decisão
 
@@ -18,7 +18,7 @@ Com a segunda instância da aplicação atrás do balanceador, a Clínica Movime
 
 ## Opções consideradas
 
-1. **Disco local (`storage/app/anexos`)** — estado anterior, inviável com duas instâncias.
+1. **Disco local do servidor (disco `anexos`)** — estado anterior, inviável com duas instâncias.
 2. **S3 com download por URL pré-assinada (`temporaryUrl`)** (escolhida).
 
 **Needs Input:** outras alternativas (EFS/NFS, sticky session, download via proxy da aplicação) não foram discutidas nas fontes.
@@ -32,7 +32,7 @@ Com a segunda instância da aplicação atrás do balanceador, a Clínica Movime
 - Bom, porque a aplicação fica sem estado de arquivo e as duas instâncias voltam ao balanceador.
 - Bom, porque o arquivo nunca fica público e o link expira em poucos minutos.
 - Ruim, porque o link expira (10 minutos no código: `VALIDADE_MINUTOS = 10`).
-- Ruim, porque em dev precisa de um S3 local (hoje `adobe/s3mock` no compose).
+- Ruim, porque em dev precisa de um S3 local (hoje o serviço `s3` do `docker-compose.yml`, um s3mock da Adobe).
 
 ## Decisão
 
@@ -46,7 +46,7 @@ Opção escolhida: "S3 com download por URL pré-assinada", porque, segundo Rafa
 
 ### Negativas
 - Ruim, porque o link de download expira (10 minutos no código).
-- Ruim, porque em dev é preciso um S3 local (hoje `adobe/s3mock` no compose).
+- Ruim, porque em dev é preciso um S3 local (hoje o serviço `s3` do `docker-compose.yml`, um s3mock da Adobe).
 
 ## Needs Input
 
@@ -63,7 +63,7 @@ Opção escolhida: "S3 com download por URL pré-assinada", porque, segundo Rafa
 - **Arquivos:** `config/filesystems.php`
 - **Arquivos:** `app/Http/Controllers/AnexoController.php`
 - **Arquivos:** `app/Console/Commands/MigrarAnexosParaS3.php` (removido em d7a7363)
-- **Rastros:** `contexto/slack/arquitetura.md` — 2021-08-10, Juliana Prado: "anexo vai pra storage/app/anexos, disco local do servidor. upload caiu numa instância e o download na outra"
+- **Rastros:** `contexto/slack/arquitetura.md` — 2021-08-10, Juliana Prado: "[...] disco local do servidor. upload caiu numa instância e o download na outra"
 - **Rastros:** `contexto/slack/arquitetura.md` — 2021-08-10, Rafael Lima: "anexos vão pro S3. download por URL pré-assinada (`temporaryUrl`), expirando em poucos minutos. o arquivo nunca fica público"
 - **Rastros:** `contexto/slack/arquitetura.md` — 2021-08-10, Thiago Fonseca: "eu crio o bucket com bloqueio de acesso público e criptografia, e uma role pra aplicação só com put/get nele"
 - **Rastros:** `contexto/slack/arquitetura.md` — 2021-08-18, Thiago Fonseca: "anexos copiados (uns 41 mil arquivos), sessão no redis, duas instâncias de volta no balanceador"

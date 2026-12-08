@@ -14,7 +14,7 @@ System_Ext(twilio, "Twilio", "Envio de SMS (fallback dos lembretes).")
 System_Ext(sentry, "Sentry", "Monitoramento de erros.")
 
 Rel(equipe, horalis, "Gerencia agenda e pacientes", "HTTPS")
-Rel(paciente, appPaciente, "Usa")
+Rel(paciente, appPaciente, "Usa", "App mobile")
 Rel(appPaciente, horalis, "Consulta horarios e agenda", "HTTPS/JSON, API /api/v1")
 Rel(horalis, whatsapp, "Envia lembretes", "HTTPS/JSON")
 Rel(horalis, twilio, "Envia lembretes por SMS", "HTTPS REST")

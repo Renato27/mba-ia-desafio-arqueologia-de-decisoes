@@ -15,7 +15,7 @@ Também faz parte do escopo o envio automático de lembretes de consulta por Wha
 
 ## 2. Arquitetura geral
 
-Em desenvolvimento (`docker-compose.yml`) há seis contêineres: `nginx` (porta 8080), `app` (PHP-FPM), `worker`, `scheduler`, `postgres` 16 e `redis` 7.2, mais um `s3` local (`adobe/s3mock`) para os anexos. Em produção, segundo os rastros, a infraestrutura está na AWS: RDS (PostgreSQL), ElastiCache (Redis), S3, balanceador com duas instâncias da aplicação, um contêiner de worker e Sentry ([ADR-010](adrs/ADR-010-migracao-para-aws.md)).
+Em desenvolvimento (`docker-compose.yml`) há sete contêineres: `nginx` (porta 8080), `app` (PHP-FPM), `worker`, `scheduler`, `postgres` 16, `redis` 7.2 e `s3` (S3 local, imagem `adobe/s3mock`, para os anexos). Em produção, segundo os rastros, a infraestrutura está na AWS: RDS (PostgreSQL), ElastiCache (Redis), S3, balanceador com duas instâncias da aplicação, um contêiner de worker e Sentry ([ADR-010](adrs/ADR-010-migracao-para-aws.md)).
 
 ```mermaid
 flowchart LR
@@ -341,7 +341,12 @@ Cada item foi conferido no código ou nos rastros.
 
 ### Histórico (removido, não faz parte do sistema atual)
 
-Já não existem: schema PostgreSQL por clínica com `search_path` (`DefinirSchemaTenant`, `tenants:migrate`, `tenants:criar`), hospedagem em VPS com `scripts/deploy.sh`, e anexos em disco local e sessão em arquivo (migrados para S3 e Redis). Essas decisões estão registradas como superadas nas ADRs 002, 003 e 004 e não valem mais.
+Já não existem:
+
+- schema PostgreSQL por clínica com `search_path` (`DefinirSchemaTenant`, `tenants:migrate`, `tenants:criar`), substituído por [ADR-014](adrs/ADR-014-schema-unico-com-tenant-id.md); a decisão antiga é a ADR-002, superada;
+- hospedagem em VPS com `scripts/deploy.sh`, substituída por [ADR-010](adrs/ADR-010-migracao-para-aws.md); a decisão antiga é a ADR-003, superada;
+- envio síncrono de lembretes por e-mail dentro do comando do cron, substituído pela fila de [ADR-005](adrs/ADR-005-fila-redis-com-worker-dedicado.md) e pelos canais de [ADR-007](adrs/ADR-007-sms-via-twilio.md) e [ADR-015](adrs/ADR-015-whatsapp-cloud-api-com-fallback-sms.md); a decisão antiga é a ADR-004, superada;
+- anexos em disco local e sessão em arquivo, trocados por S3 ([ADR-011](adrs/ADR-011-anexos-no-s3-com-url-temporaria.md)) e Redis ([ADR-012](adrs/ADR-012-sessoes-no-redis.md)).
 
 ## Decisões vigentes (ADRs)
 

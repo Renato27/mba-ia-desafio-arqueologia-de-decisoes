@@ -20,7 +20,7 @@ System_Boundary(horalis, "Horalis") {
     ContainerDb(s3, "Armazenamento de anexos", "Amazon S3 (s3mock em dev)", "Bucket privado de anexos.")
 }
 
-Rel(equipe, navegador, "Usa")
+Rel(equipe, navegador, "Usa", "Interface web em HTML renderizado com Blade")
 Rel(navegador, nginx, "Acessa o painel", "HTTPS/HTML")
 Rel(appPaciente, nginx, "Chama a API", "HTTPS/JSON, Bearer token Sanctum")
 Rel(nginx, app, "Encaminha requisicoes PHP", "FastCGI")
